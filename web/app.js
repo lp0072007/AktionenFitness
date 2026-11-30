@@ -590,6 +590,11 @@ function kopfAktualisieren() {
   const fb = L.sichereUrl(r?.flugblatt_url);
   if (fb) $("#flugblattLink").href = fb;
   $("#sparHinweis").hidden = DATEN.regionen.length === 0; // ohne Spar (z. B. veröffentlichte Version) kein Spar-Hinweis
+  // Nur Ketten nennen, die wirklich geladen sind (öffentlich z. B. ohne Billa)
+  const geladen = LANDESWEIT.filter((k) => k !== "dm" && DATEN[k]).map((k) => KETTEN[k]);
+  if (geladen.length) $("#kettenHerkunft").textContent =
+    (geladen.length > 1 ? `${geladen.slice(0, -1).join("-, ")}- und ${geladen.at(-1)}` : geladen[0]) + "-Angebote";
+  $("#etikettKetten").textContent = ["billa", "mpreis"].filter((k) => DATEN[k]).map((k) => KETTEN[k]).join(", ") || "MPreis";
   const tag = (iso) => new Date(iso).toLocaleDateString("de-AT", { day: "2-digit", month: "2-digit" });
   const staende = [
     ...DATEN.regionen.filter((x) => x.stand).map((x) => `Spar ${x.name} ${tag(x.stand)}`),

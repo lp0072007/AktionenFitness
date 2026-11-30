@@ -114,3 +114,16 @@ def test_main_ohne_spar(tmp_path, monkeypatch):
                                              for k in ("billa", "mpreis", "spar")})
     sortiment.main(["--ziel", str(tmp_path / "s.js"), "--ohne-spar"])
     assert geladen == ["billa", "mpreis"]
+
+
+def test_ohne_billa_auch_kein_alter_stand(tmp_path, monkeypatch):
+    # Öffentliche Version: alter Billa-Stand aus --alt darf nicht stehen bleiben
+    alt = tmp_path / "alt.js"
+    alt.write_text("window.SORTIMENT = " + json.dumps({"erstellt": "x", "ketten": {
+        "billa": {"stand": "2026-11-29", "link": "l", "kategorien": [], "produkte": [["1", "Alt", 1.0, None, None, 0, None, None]]}}}) + ";\n",
+        encoding="utf-8")
+    monkeypatch.setattr(sortiment, "LADER", {"billa": lambda *_: [["b", "Topfen", 0.99, 250, "g", 0, None, None]],
+                                             "mpreis": lambda *_: [["m", "Skyr", 1.29, 400, "g", 0, None, None]]})
+    ziel = tmp_path / "s.js"
+    assert sortiment.main(["--ziel", str(ziel), "--alt", str(alt), "--ohne-billa", "--pause", "0"]) == 0
+    assert set(sortiment.alten_stand_laden(ziel)["ketten"]) == {"mpreis"}

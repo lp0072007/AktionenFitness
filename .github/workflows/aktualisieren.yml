@@ -4,8 +4,9 @@
 # Hauptauslöser: cron-job.org ruft täglich um 05:30 (Wien) die GitHub-API auf (workflow_dispatch), siehe
 # docs/ONLINE_STELLEN.md. Der eigene Zeitplan unten ist nur die Reserve – GitHub startet geplante Läufe oft
 # Stunden zu spät oder gar nicht. Doppelte Läufe schaden nicht (sparsam, concurrency verhindert Überschneidung).
-# Sparsam: Lidl, Hofer, Penny, Billa, MPreis werden jedes Mal geholt (je wenige Sekunden). Dazu die Normalpreise
-# ganzer Shops (Billa, MPreis, ca. 4 Minuten). Spar nur mit Variable
+# Sparsam: Lidl, Hofer, Penny, MPreis werden jedes Mal geholt (je wenige Sekunden). Dazu die Normalpreise
+# ganzer Shops (MPreis, ca. 2 Minuten). Billa nur mit Variable BILLA = "ja" (Billa hat am 30.11.2026 der
+# automatisierten Nutzung widersprochen, siehe docs/DATENQUELLEN.md – lokal geht es weiterhin). Spar nur mit Variable
 # SPAR = "ja" (Erlaubnis von Spar nötig, siehe docs/DATENQUELLEN.md) und dann nur bei neuem Flugblatt. dm wird nicht geladen (robots.txt der dm-Produktsuche: "Disallow: /").
 # Fällt ein Geschäft aus oder liefert 0 Angebote, bleibt sein letzter Stand stehen und der Lauf zeigt eine Warnung.
 # Letzter Stand und Preisverlauf liegen im Branch "daten".
@@ -59,7 +60,7 @@ jobs:
           mkdir -p data/letzter_stand
           if git fetch --depth=1 origin daten; then
             git show FETCH_HEAD:preisverlauf.db > data/preisverlauf.db || rm -f data/preisverlauf.db
-            # Nährwerte-Zwischenspeicher: jedes Produkt nur einmal bei Billa/Lidl/Open Food Facts nachschlagen
+            # Nährwerte-Zwischenspeicher: jedes Produkt nur einmal bei Lidl/Open Food Facts (Billa nur mit BILLA = "ja") nachschlagen
             git show FETCH_HEAD:naehrwerte.json > data/naehrwerte.json || rm -f data/naehrwerte.json
             for f in angebote.json aktionen.js sortiment.js; do
               git show "FETCH_HEAD:stand/$f" > "data/letzter_stand/$f" || rm -f "data/letzter_stand/$f"
@@ -74,25 +75,30 @@ jobs:
           FLUGBLATT_BILDER: ${{ vars.FLUGBLATT_BILDER }}
           # Spar erst mit Erlaubnis: robots.txt schließt den PDF-Abruf (GetPDF.ashx) aus. Variable SPAR = "ja" schaltet ein.
           SPAR: ${{ vars.SPAR }}
+          # Billa hat widersprochen (30.11.2026): öffentlich aus, außer Variable BILLA = "ja"
+          BILLA: ${{ vars.BILLA }}
           ALLES: ${{ inputs.alles }}
         run: |
           cd scraper
           OPT=""
           if [ "$FLUGBLATT_BILDER" != "ja" ]; then OPT="--ohne-bilder"; fi
           if [ "$SPAR" != "ja" ]; then OPT="$OPT --ohne-spar"; fi
+          if [ "$BILLA" != "ja" ]; then OPT="$OPT --ohne-billa"; fi
           if [ "$ALLES" != "true" ]; then OPT="$OPT --alt ../data/letzter_stand"; fi
           python -m aktionen.export $OPT
 
-      # Normalpreise ganzer Online-Shops (Billa, MPreis; Spar erst mit SPAR = "ja") für den Einkaufslisten-Vergleich.
+      # Normalpreise ganzer Online-Shops (MPreis; Billa nur mit BILLA = "ja", Spar nur mit SPAR = "ja") für den Einkaufslisten-Vergleich.
       # Fällt ein Shop aus, bleibt sein letzter Stand. Ein Fehler hier hält die Aktionen nicht auf.
       - name: Sortiment (Normalpreise)
         continue-on-error: true
         env:
           SPAR: ${{ vars.SPAR }}
+          BILLA: ${{ vars.BILLA }}
         run: |
           cd scraper
           OPT=""
           if [ "$SPAR" != "ja" ]; then OPT="--ohne-spar"; fi
+          if [ "$BILLA" != "ja" ]; then OPT="$OPT --ohne-billa"; fi
           if [ -f ../data/letzter_stand/sortiment.js ]; then OPT="$OPT --alt ../data/letzter_stand/sortiment.js"; fi
           python -m aktionen.sortiment $OPT
 

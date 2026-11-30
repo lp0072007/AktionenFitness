@@ -129,3 +129,12 @@ def test_ohne_spar(umgebung):
     assert d["billa"] is not None
     aktionen = (umgebung.ordner / "aktionen.js").read_text(encoding="utf-8")
     assert '"regionen":{}' in aktionen
+
+
+def test_ohne_billa_auch_kein_alter_stand(umgebung):
+    # Öffentliche Version (Workflow ohne BILLA = "ja"): Billa nicht laden und auch den letzten Stand nicht übernehmen
+    umgebung.lauf()  # früherer Lauf mit Billa
+    d = umgebung.lauf("--sparsam", "--ohne-billa")
+    assert "billa" not in umgebung.aufrufe["ketten"] and d["billa"] is None
+    aktionen = (umgebung.ordner / "aktionen.js").read_text(encoding="utf-8")
+    assert '"billa"' not in aktionen and '"penny"' in aktionen

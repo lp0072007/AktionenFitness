@@ -204,7 +204,13 @@ Rewe-Plattform (wie Billa), von Heim- und Cloud-IP erreichbar (20.11.2026).
 Die Seite /angebote enthält dieselben Daten zusätzlich als `__NUXT_DATA__` (nur die ersten 30).
 Parser: `aktionen/stores/penny.py`. KW 47: 440 Lebensmittel-Aktionen (ohne Haushalt/Non-Food/Pflege/Haustier), 30 fitnessrelevant.
 
-## Billa ✅
+## Billa ⛔ (öffentlich abgeschaltet seit 30.11.2026)
+
+**Antwort von Billa auf die Anfrage (30.11.2026):** keine öffentliche Schnittstelle bzw. kein Produktdaten-Feed;
+einer automatisierten Nutzung der internen Schnittstellen wird nicht zugestimmt (nur für den Betrieb der eigenen
+Website vorgesehen). Daher lädt der Workflow Billa nicht mehr (`--ohne-billa` bei Export und Sortiment), außer die
+Repository-Variable `BILLA` = `ja` wird gesetzt – das bitte nicht tun, solange Billa nicht zustimmt. Der Code bleibt
+für lokale Tests erhalten. Penny (ebenfalls REWE) war nicht Teil dieser Anfrage.
 
 Gleiche Rewe-Plattform wie Penny, aber über den Online-Shop (`shop.billa.at`). Von Heim- und Cloud-IP erreichbar.
 
